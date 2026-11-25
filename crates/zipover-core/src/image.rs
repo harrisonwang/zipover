@@ -311,6 +311,15 @@ pub(crate) fn test_image() -> CapturedImage {
 }
 
 #[cfg(test)]
+pub(crate) fn test_cached_image() -> CachedImage {
+    let image = test_image();
+    CachedImage {
+        raw_fingerprint: image.fingerprint(),
+        image,
+    }
+}
+
+#[cfg(test)]
 pub(crate) fn test_image_pixels() -> Vec<u8> {
     let mut seed = 0x12345678u32;
     (0..640 * 480 * 4)
