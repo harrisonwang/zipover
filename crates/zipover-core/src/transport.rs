@@ -403,7 +403,7 @@ pub(crate) fn network_loop(
                                 addresses, *id, *key, &hub, &shared, &incoming,
                             ),
                             ConnectionAuth::Pair { .. } => {
-                                connect_addresses(addresses).and_then(|stream| {
+                                connect_addresses(addresses, &hub).and_then(|stream| {
                                     establish(
                                         stream,
                                         Some(auth.clone()),
@@ -430,6 +430,9 @@ pub(crate) fn network_loop(
         }
         thread::sleep(Duration::from_millis(100));
     }
+    // 先释放监听端口和 mDNS，避免等待收尾线程期间阻塞新进程重启。
+    drop(listener);
+    drop(discovery);
     for (_, job) in jobs {
         let _ = job.join();
     }
@@ -492,9 +495,12 @@ fn connect_trusted_addresses(
         .unwrap_or_else(|| crate::i18n::localized!(anyhow, "transport.addresses_missing")))
 }
 
-fn connect_addresses(addresses: PeerAddresses) -> Result<TcpStream> {
+fn connect_addresses(addresses: PeerAddresses, hub: &PeerHub) -> Result<TcpStream> {
     let mut last_error = None;
     for address in resolve_addresses(addresses)? {
+        if hub.is_shutdown() {
+            break;
+        }
         match TcpStream::connect_timeout(&address, Duration::from_secs(1)) {
             Ok(stream) => return Ok(stream),
             Err(error) => last_error = Some(error),

@@ -243,6 +243,10 @@ pub(crate) fn bind_listener(address: SocketAddr) -> io::Result<TcpListener> {
         return TcpListener::bind(address);
     }
     let socket = Socket::new(Domain::IPV6, Type::STREAM, Some(Protocol::TCP))?;
+    // 与标准库 TcpListener::bind 一致：Unix 上允许复用 TIME_WAIT 端口，
+    // 避免退出后立即重启触发 Address already in use。
+    #[cfg(unix)]
+    socket.set_reuse_address(true)?;
     // 各操作系统的默认值不同，因此在此显式设置。
     socket.set_only_v6(false)?;
     socket.bind(&address.into())?;
@@ -315,5 +319,34 @@ mod tests {
             client.read_exact(&mut reply).unwrap();
             assert_eq!(&reply, b"ok");
         }
+    }
+
+    #[test]
+    fn dual_stack_listener_rebinds_while_previous_connection_is_in_time_wait() {
+        let mut address = SyncOptions::default().listen;
+        address.set_port(0);
+        let listener = bind_listener(address).unwrap();
+        let port = listener.local_addr().unwrap().port();
+
+        let mut client = TcpStream::connect_timeout(
+            &SocketAddr::new(IpAddr::V6(Ipv6Addr::LOCALHOST), port),
+            Duration::from_secs(2),
+        )
+        .unwrap();
+        client
+            .set_read_timeout(Some(Duration::from_secs(2)))
+            .unwrap();
+        let (server, _) = listener.accept().unwrap();
+
+        // 服务端先关闭连接，使监听端口进入 TIME_WAIT。
+        drop(server);
+        let mut buf = [0u8; 1];
+        assert_eq!(client.read(&mut buf).unwrap(), 0);
+        drop(client);
+        drop(listener);
+
+        address.set_port(port);
+        let rebound = bind_listener(address).unwrap();
+        assert_eq!(rebound.local_addr().unwrap().port(), port);
     }
 }
