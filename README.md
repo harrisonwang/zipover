@@ -11,7 +11,9 @@
 
 <p align="center">
   macOS · Windows · Linux<br>
+  <a href="https://zipover.app/">Website</a> ·
   <a href="https://zipover.app/download/">Download</a> ·
+  <a href="https://zipover.app/blog/">Guides</a> ·
   <a href="README.CN.md">简体中文</a>
 </p>
 
