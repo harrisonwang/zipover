@@ -17,7 +17,17 @@
   <a href="README.CN.md">简体中文</a>
 </p>
 
-Copy text, images, files, or folders on one computer and paste them on another. Zipover connects your computers directly over your local network, with encrypted transfers. Clipboard contents never pass through a cloud server.
+Apple's Universal Clipboard stops at the edge of macOS. **Zipover** links your system clipboards across Mac, Windows, and Linux over your local network—pair once with a 6-digit code, then copy and paste as usual.
+
+<p align="center">
+  <img src="https://zipover.app/media/folder-copy-paste.en.webp" alt="Copy a folder in Finder on Mac and paste it into File Explorer on Windows with Zipover" width="760">
+</p>
+
+- **Text, screenshots, files, and nested folders**: Copy snippets, clipboard screenshots (`⌃⌘⇧4`), or entire directories with `⌘C` / `Ctrl+C` and paste directly on another computer.
+- **Encrypted local network only**: Direct peer-to-peer transfers over your LAN—clipboard and file contents never pass through a cloud server, and no account is required.
+- **Clipboard without hijacking your cursor**: Unlike software KVMs (Synergy, Deskflow, ShareMouse), Zipover leaves your mouse and keyboard alone—use it standalone or alongside a KVM.
+- **Pair once, keep your shortcuts**: One-time 6-digit pairing with automatic LAN reconnection and your native OS shortcuts.
+- **Native Rust Desktop & open-source CLI**: Lightweight app for macOS, Windows, and Linux. The CLI and core are free and open source under MIT; Desktop includes a 30-day offline free trial and one-time purchase.
 
 ## Install
 
